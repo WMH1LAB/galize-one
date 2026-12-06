@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self' blob: data:; worker-src 'self' blob: data:; connect-src 'self'">
+<title>galize harness</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="glass-orb orb-a"></div><div class="glass-orb orb-b"></div><div class="glass-orb orb-c"></div>
+<div class="splash" id="splash">
+  <div class="laptop"><div class="screen"></div><div class="base"></div></div>
+  <h1 class="grad-text">galize harness</h1>
+  <img class="splash-word" src="assets/Galize Harness.png" alt="Galize Harness">
+  <p>正在准备本地工作台</p>
+  <div class="progress"><span id="bar"></span></div>
+  <div class="splash-foot"><span id="pct">0%</span><span id="splashHint">加载运行时</span></div>
+  <button class="enter-btn" id="enterBtn">进入工作台</button>
+</div>
+
+<div class="app" id="app" data-mode="chat">
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-icon" src="assets/分组 6.png" alt="">
+      <img class="brand-word" src="assets/Galize Harness.png" alt="Galize Harness">
+    </div>
+    <div class="seg">
+      <button class="active" data-mode-btn="chat">对话</button>
+      <button data-mode-btn="create">创作</button>
+      <button data-mode-btn="snippets">片段</button>
+      <button data-mode-btn="work"><span class="seg-txt">工作</span><img class="seg-img" src="assets/工作.png" alt="工作"></button>
+      <button data-mode-btn="video">视频</button>
+      <button data-mode-btn="local">本地</button>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="vmBtn" title="启动沙箱虚拟机">🖥</button>
+      <button class="icon-btn" id="settingsBtn" title="设置">⚙</button>
+      <button class="win-btn" id="minBtn" title="最小化">—</button>
+      <button class="win-btn" id="maxBtn" title="最大化">□</button>
+      <button class="win-btn close" id="closeBtn" title="关闭">×</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <button class="new-btn" id="newTask">＋ 新对话</button>
+      <div class="task-title">任务列表</div>
+      <div class="search-wrap"><input id="taskSearch" placeholder="搜索任务"></div>
+      <div class="task-list" id="taskList"></div>
+      <div class="side-foot"><span class="avatar">L</span><span>lihua@example.com</span><div class="side-actions"><button class="mini-btn about-btn" id="aboutBtn" title="关于 Galize Harness">ⓘ 关于</button><button class="mini-btn" id="showArchived" title="显示归档">🗂</button></div></div>
+    </aside>
+
+    <main class="main">
+      <section class="mode-view" id="chatView">
+        <div class="view-head">
+          <div><h2 id="chatTitle">产品介绍文案</h2><div id="contextChips" class="chips"></div></div>
+          <div style="display:flex;align-items:center;gap:8px;position:relative">
+            <span class="mode-badge" id="aiModeBadge">模拟</span>
+            <button class="model-pill" id="modelChat">DeepSeek V4 Flash ▾</button>
+            <div class="menu model-menu" id="modelMenu"></div>
+            <button class="icon-btn" id="moreBtn" title="会话操作">⋯</button>
+            <div class="menu" id="taskMenu">
+              <button data-task-action="rename">✎ 重命名</button>
+              <button data-task-action="pin">📌 置顶 / 取消置顶</button>
+              <button data-task-action="export">⬇ 导出 Markdown</button>
+              <button data-task-action="archive">🗂 归档 / 取消归档</button>
+              <button data-task-action="delete" class="danger">🗑 删除会话</button>
+            </div>
+          </div>
+        </div>
+        <div class="msgs" id="msgs"></div>
+        <div class="composer-area">
+          <div class="chat-model-bar">
+            <button class="chat-model-btn" id="chatModelBtn">模型：DeepSeek V4 Flash ▾</button>
+            <div class="menu chat-model-menu" id="chatModelMenu"></div>
+            <span class="chat-model-state" id="chatModelState">模拟</span>
+            <button class="chip-btn" id="chatManageModels">管理模型</button>
+          </div>
+          <div class="composer">
+            <button class="mini-btn" id="attachBtn" title="引用文件">📎</button>
+            <textarea id="chatInput" rows="1" placeholder="输入你的问题…"></textarea>
+            <button class="send" id="chatSend">↑</button>
+          </div>
+          <div class="hint">Enter 发送 · Shift + Enter 换行 · 可引用本地文件作为上下文</div>
+        </div>
+      </section>
+
+      <section class="mode-view" id="createView">
+        <div class="page">
+          <div class="page-head"><div><h1>内容创作</h1><p>选择模板并填写要素，生成后可继续润色</p></div><span class="badge">6 个模板</span></div>
+          <div class="template-grid" id="templateGrid">
+            <button class="template-card active" data-tpl="文章"><span class="t-icon" style="background:#4f7cff">A</span><b>文章</b><span>长文初稿与结构</span></button>
+            <button class="template-card" data-tpl="营销文案"><span class="t-icon" style="background:#f97316">M</span><b>营销文案</b><span>广告语与卖点</span></button>
+            <button class="template-card" data-tpl="脚本"><span class="t-icon" style="background:#8b5cf6">S</span><b>脚本</b><span>视频与播客大纲</span></button>
+            <button class="template-card" data-tpl="摘要"><span class="t-icon" style="background:#0ea5e9">D</span><b>摘要</b><span>长文精炼提炼</span></button>
+            <button class="template-card" data-tpl="改写"><span class="t-icon" style="background:#16a34a">R</span><b>改写</b><span>润色与风格转换</span></button>
+            <button class="template-card" data-tpl="灵感生成"><span class="t-icon" style="background:#ec4899">I</span><b>灵感生成</b><span>标题与创意方向</span></button>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h2>创作要素</h2>
+              <div class="field"><label>主题</label><input id="cTopic" value="galize harness Windows 客户端"></div>
+              <div class="field"><label>目标受众</label><input id="cAudience" value="内容创作者与开发者"></div>
+              <div class="field"><label>语气风格</label><select id="cTone"><option>专业简洁</option><option>轻松亲和</option><option>营销说服力</option><option>技术严谨</option></select></div>
+              <div class="field"><label>字数要求</label><select id="cLength"><option>500 字以内</option><option selected>800-1200 字</option><option>2000 字以上</option></select></div>
+              <button class="primary-btn" id="generateBtn">✨ 生成内容</button>
+              <div class="saved-title">我的模板</div>
+              <div class="saved-templates" id="savedTemplates"></div>
+            </div>
+            <div class="card">
+              <h2>生成结果 <small>可直接编辑</small></h2>
+              <div class="toolbar"><button class="chip-btn active">正文</button><button class="chip-btn" id="compareBtn">多版本对比</button><div class="versions" id="versions"></div></div>
+              <div class="editor" id="createEditor" contenteditable="true">重新定义桌面 AI 工作流 —— galize harness
+
+galize harness 是一款面向 Windows 的桌面端 AI 助手，把智能对话、内容创作与开发辅助整合在同一个工作台中。无需切换浏览器，即可完成从提问到内容导出的完整闭环。
+
+核心优势：
+• 统一工作台：对话、创作、工作三种模式无缝切换，上下文随任务保留。
+• 本地文件上下文：支持引用文档与代码文件，让 AI 理解你的资料。
+• 数据可控：历史会话可归档、导出与清除，隐私设置由你掌控。</div>
+              <div class="result-foot"><span id="createStatus">已就绪 · 约 240 字</span><div class="result-actions"><button class="chip-btn" id="copyCreate">复制</button><button class="chip-btn" id="saveTemplate">保存模板</button><button class="chip-btn" id="polishBtn">继续润色</button></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mode-view" id="workView">
+        <div class="work">
+          <div class="code-wrap">
+            <div class="code-tabs">
+              <button class="mini-btn" id="toggleFiles" title="文件资源管理器">📁</button>
+              <button class="code-tab active" data-file="main.py">main.py</button>
+              <button class="code-tab" data-file="requirements.txt">requirements.txt</button>
+              <button class="code-tab" data-file="README.md">README.md</button>
+              <button class="mini-btn" id="copyCode" style="margin-left:auto" title="复制代码">复制</button>
+              <button class="run-primary" id="runPrimary">▶ 运行</button>
+              <button class="run-primary stop" id="stopRun" style="display:none">■ 停止</button>
+            </div>
+            <div class="file-tree" id="fileTree">
+              <div class="tree-title">资源管理器</div>
+              <button data-file="main.py">🐍 main.py</button>
+              <button data-file="requirements.txt">📄 requirements.txt</button>
+              <button data-file="README.md">📝 README.md</button>
+            </div>
+            <div class="code-meta"><span class="red-dot"></span><span>工作模式（开发辅助）</span><span style="margin-left:auto" id="codeStat">就绪 · Python 3.12</span></div>
+            <div class="monaco-host" id="monacoEditor"></div>
+            <div class="editor-status" id="editorStatus">Python · UTF-8 · Ln 1, Col 1</div>
+            <div class="code-output" id="codeOutput"></div>
+            <div class="code-status"><span id="runStat">▶ 运行当前文件 · Ctrl+F5</span><div style="display:flex;gap:10px"><button class="mini-btn" id="clearOut">清空输出</button><button class="mini-btn" id="saveCode">保存</button><button class="run-btn" id="runBtn">▶run</button></div></div>
+          </div>
+          <aside class="ai-panel">
+            <div class="ai-head"><b>AI 助手</b><span>上下文：main.py</span></div>
+            <div class="ai-body" id="aiBody">
+              <div class="tip">工作模式已连接当前代码文件，可直接询问代码问题或请求修改。</div>
+              <div class="ai-msg user">帮我解释一下 summary 函数。</div>
+              <div class="ai-msg"><b>summary(text, max_len=40)</b> 会截取文本前 40 个字符；若原文本更长，则在末尾追加省略号，用于生成简短摘要。</div>
+            </div>
+            <div class="ai-actions"><label style="font-size:10.5px;color:var(--muted);margin-right:auto;display:flex;align-items:center;gap:6px"><input type="checkbox" id="autoApply"> AI 直接写入编辑器</label><button class="chip-btn" id="aiRewrite">改写当前文件</button><button class="chip-btn" id="saveSnippet">💾 保存片段</button></div>
+            <div class="ai-compose">
+              <div class="composer">
+                <textarea id="workInput" rows="1" placeholder="向 AI 提问或描述需求…"></textarea>
+                <button class="send" id="workSend">↑</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="mode-view" id="snippetsView">
+        <div class="page">
+          <div class="page-head"><div><h1>代码片段库</h1><p>保存常用代码，按语言与关键词快速检索</p></div><button class="primary-btn" id="addSnippet">＋ 新建片段</button></div>
+          <div class="search-wrap" style="max-width:420px;margin-bottom:18px;background:var(--panel);border:1px solid var(--line)"><input id="snippetSearch" placeholder="搜索代码片段…"></div>
+          <div class="snippet-list" id="snippetList"></div>
+        </div>
+      </section>
+
+      <section class="mode-view" id="videoView">
+        <div class="page video-page">
+          <div class="page-head"><div><h1>视频生成</h1><p>文生视频 / 图生视频，支持演示模式与真实视频 API</p></div><span class="badge" id="videoModeBadge">演示模式</span></div>
+          <div class="video-grid">
+            <div class="card video-form">
+              <h2>创作参数</h2>
+              <div class="field"><label>画面描述</label><textarea id="videoPrompt" placeholder="例如：黄昏时分，一列复古蒸汽火车穿过被雪覆盖的森林，镜头缓慢跟随"></textarea></div>
+              <div class="field"><label>视频风格</label><div class="style-chips" id="videoStyles">
+                <button class="active" data-style="电影感">电影感</button><button data-style="动画">动画</button><button data-style="水墨">水墨</button><button data-style="3D 渲染">3D 渲染</button><button data-style="赛博朋克">赛博朋克</button>
+              </div></div>
+              <div class="field"><label>首帧图片（可选 · 图生视频）</label><div class="image-pick"><button class="chip-btn" id="videoPickImage">选择图片</button><span id="videoImageName">未选择</span><button class="chip-btn" id="videoClearImage" style="display:none">移除</button></div></div>
+              <div class="video-options">
+                <div class="field"><label>画面比例</label><select id="videoRatio"><option>16:9</option><option>9:16</option><option>1:1</option></select></div>
+                <div class="field"><label>时长</label><select id="videoDuration"><option>4 秒</option><option selected>6 秒</option><option>8 秒</option></select></div>
+                <div class="field"><label>清晰度</label><select id="videoResolution"><option>720p</option><option selected>1080p</option></select></div>
+              </div>
+              <button class="primary-btn" id="videoGenerate">▶ 生成视频</button>
+              <div class="video-progress"><div class="video-progress-head"><span id="videoProgressText">等待生成</span><span id="videoProgressPct">0%</span></div><div class="video-bar"><span id="videoBar"></span></div></div>
+            </div>
+            <div class="card video-result">
+              <h2>生成结果 <small id="videoResultTag">尚无结果</small></h2>
+              <div class="video-stage" id="videoStage">
+                <div class="video-placeholder" id="videoPlaceholder"><div class="video-orbit"></div><b>预览区域</b><span>生成完成后在这里播放视频</span></div>
+                <video id="videoPlayer" controls playsinline></video>
+              </div>
+              <div class="video-result-foot"><span id="videoResultInfo">在左侧填写描述并点击生成</span><div><button class="chip-btn" id="videoDownload">下载</button><button class="chip-btn" id="videoReuse">复用提示词</button></div></div>
+            </div>
+          </div>
+          <div class="video-history"><h2>历史任务</h2><div id="videoHistoryList" class="video-history-list"></div></div>
+        </div>
+      </section>
+      <section class="mode-view" id="localView">
+        <div class="page local-page">
+          <div class="page-head"><div><h1>本地模型部署</h1><p>先运行环境检测，通过后按自定义目录部署并管理本地模型</p></div><span class="badge" id="localPassBadge">未检测</span></div>
+          <div class="card score-card">
+            <div class="score-left"><span>运行流畅度评分</span><b id="localScore">0</b><small>/ 100000 · <span id="localGrade">未检测</span></small><div class="score-bar"><span id="scoreBar"></span></div></div>
+            <div class="hw-icons" id="hardwareIcons"></div>
+          </div>
+          <div class="local-grid">
+            <div class="card">
+              <h2>部署条件检测</h2>
+              <button class="primary-btn" id="localCheckBtn">运行环境检测</button>
+              <div id="localCheckList" class="check-list"></div>
+            </div>
+            <div class="card">
+              <h2>部署配置</h2>
+              <div class="field"><label>模型名称</label><input id="localName" placeholder="例如 qwen2.5:7b / my-model.gguf"></div>
+              <div class="field"><label>部署方式</label><select id="localEngine"><option value="ollama">Ollama 拉取</option><option value="file">本地模型文件</option><option value="url">模型文件 URL</option></select></div>
+              <div class="field" id="localFileField" style="display:none"><label>模型文件</label><div class="image-pick"><button class="chip-btn" id="localPickFile">选择文件</button><span id="localFileName">未选择</span></div></div>
+              <div class="field" id="localUrlField" style="display:none"><label>模型下载地址</label><input id="localUrl" placeholder="https://.../model.gguf"></div>
+              <div class="field"><label>自定义安装位置</label><div class="image-pick"><button class="chip-btn" id="localPickDir">选择目录</button><span id="localDirName">使用默认目录</span></div></div>
+              <button class="primary-btn" id="localDeployBtn" disabled>部署模型</button>
+              <div class="local-log" id="localLog"></div>
+            </div>
+          </div>
+          <div class="card recommend-card"><h2>建议部署模型</h2><div id="recommendList" class="recommend-list"></div></div>
+          <div class="card dep-card">
+            <h2>部署依赖安装</h2>
+            <div class="dep-grid">
+              <label><input type="checkbox" value="git" class="dep-system" checked> Git</label>
+              <label><input type="checkbox" value="python" class="dep-system" checked> Python 3.12</label>
+              <label><input type="checkbox" value="ollama" class="dep-system" checked> Ollama</label>
+              <label><input type="checkbox" value="ollama" class="dep-pip" checked> pip: ollama</label>
+              <label><input type="checkbox" value="llama-cpp-python" class="dep-pip"> pip: llama-cpp-python</label>
+            </div>
+            <div class="dep-sources">
+              <div class="field" style="margin-bottom:8px"><label>pip 下载源</label><select id="pipSource">
+                <option value="https://pypi.org/simple">PyPI 官方</option>
+                <option value="https://pypi.tuna.tsinghua.edu.cn/simple">清华 TUNA</option>
+                <option value="https://mirrors.aliyun.com/pypi/simple">阿里云</option>
+                <option value="https://pypi.doubanio.com/simple">豆瓣</option>
+                <option value="custom">自定义…</option>
+              </select></div>
+              <div class="field" id="pipCustomField" style="display:none;margin-bottom:8px"><label>自定义 pip 源</label><input id="pipCustom" placeholder="https://.../simple"></div>
+              <div class="field" style="margin-bottom:8px"><label>winget 源</label><select id="wingetSource"><option value="winget">winget 官方源</option><option value="msstore">Microsoft Store</option></select></div>
+            </div>
+            <div class="settings-note">若系统依赖提示未检测到 winget：请从 Microsoft Store 安装/修复「应用安装程序」，或在「设置 → 应用 → 高级应用设置 → 应用执行别名」中开启 winget.exe。也可以只勾选 pip 依赖继续安装。</div>
+            <button class="primary-btn" id="localInstallDeps">一键安装依赖</button>
+            <div class="local-log" id="localDepLog"></div>
+          </div>
+          <div class="card local-models"><h2>已部署模型</h2><div id="localModelList"></div></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="modal-card">
+    <div class="modal-head"><h2>设置</h2><button id="closeSettings">×</button></div>
+    <div class="modal-body">
+      <div class="settings-section">模型与接口</div>
+      <div class="field"><label>模型平台</label><select id="cfgPlatform">
+        <option value="custom">自定义 / OpenAI 兼容</option>
+        <option value="openai">OpenAI</option>
+        <option value="deepseek">DeepSeek</option>
+        <option value="moonshot">月之暗面 Moonshot</option>
+        <option value="zhipu">智谱 GLM</option>
+        <option value="qwen">阿里通义千问</option>
+        <option value="ollama">Ollama（本地）</option>
+        <option value="qianfan">百度千帆 Qianfan</option>
+      </select></div>
+      <div class="field"><label>API 地址（OpenAI 兼容）</label><input id="cfgEndpoint" placeholder="https://api.example.com/v1"></div>
+      <div class="field"><label>API Key</label><input id="cfgKey" type="password" placeholder="sk-..."></div>
+      <div class="field"><label>模型名称</label><div style="display:flex;gap:6px"><input id="cfgModel" list="modelOptions" value="DeepSeek V4 Flash"><button class="chip-btn" id="fetchModels">获取模型</button></div><datalist id="modelOptions"></datalist><div id="modelTip" style="font-size:10.5px;color:var(--muted);margin-top:5px">可点击「获取模型」拉取当前账号可用模型</div></div>
+      <label class="switch-row"><span>使用模拟响应（无需 API）</span><input type="checkbox" id="cfgSimulate" checked></label>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><button class="chip-btn" id="testApi">测试连接</button><span id="testStatus" style="font-size:11px;color:var(--muted)">尚未测试</span></div>
+      <div class="settings-section">生成参数</div>
+      <div class="range-row"><label>温度</label><input type="range" id="cfgTemp" min="0" max="20" value="7"><output id="tempOut">0.7</output></div>
+      <div class="range-row"><label>最大回复</label><select id="cfgMax"><option>2048</option><option selected>4096</option><option>8192</option></select></div>
+      <div class="range-row"><label>上下文轮数</label><input type="range" id="cfgRounds" min="2" max="50" value="20"><output id="roundsOut">20</output></div>
+      <div class="settings-section">多模型配置</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px"><button class="chip-btn" id="addProfile">＋ 新增配置</button><button class="chip-btn" id="saveProfile">保存当前为配置</button></div>
+      <div id="profileList" class="profile-list"></div>
+      <div class="settings-section">视频生成</div>
+      <label class="switch-row"><span>使用演示模式（不调用真实视频 API）</span><input type="checkbox" id="cfgVideoSimulate" checked></label>
+      <div class="field"><label>视频生成 API 地址</label><input id="cfgVideoEndpoint" placeholder="https://api.example.com/v1/video/generate"></div>
+      <div class="field"><label>视频 API Key</label><input id="cfgVideoKey" type="password" placeholder="可选，Bearer Token"></div>
+      <div class="settings-note">真实模式约定：POST 提交任务，返回 <code>result_url</code> 直接完成，或返回 <code>job_id</code> / <code>status_url</code> 后由客户端轮询。</div>
+      <div class="settings-section">外观与隐私</div>
+      <div class="field"><label>基础主题</label><select id="cfgTheme"><option value="light">浅色</option><option value="dark">深色</option></select></div>
+      <div class="settings-section">主题自定义</div>
+      <div class="theme-presets" id="themePresets">
+        <button data-preset="aurora" class="active"><i style="background:linear-gradient(135deg,#22c55e,#38bdf8)"></i>极光</button>
+        <button data-preset="ocean"><i style="background:linear-gradient(135deg,#0ea5e9,#1e3a8a)"></i>深海</button>
+        <button data-preset="violet"><i style="background:linear-gradient(135deg,#8b5cf6,#ec4899)"></i>暮紫</button>
+        <button data-preset="sunset"><i style="background:linear-gradient(135deg,#f97316,#facc15)"></i>暖橙</button>
+      </div>
+      <div class="color-grid">
+        <label>主色<input type="color" id="cfgPrimary" value="#22c55e"></label>
+        <label>辅色<input type="color" id="cfgAccent" value="#38bdf8"></label>
+        <label>背景 1<input type="color" id="cfgBg1" value="#eef2ff"></label>
+        <label>背景 2<input type="color" id="cfgBg2" value="#f0fdfa"></label>
+        <label>背景 3<input type="color" id="cfgBg3" value="#fff7ed"></label>
+      </div>
+      <div class="range-row"><label>玻璃模糊</label><input type="range" id="cfgBlur" min="8" max="40" value="22"><output id="blurOut">22px</output></div>
+      <div class="range-row"><label>玻璃浓度</label><input type="range" id="cfgGlass" min="30" max="90" value="58"><output id="glassOut">58%</output></div>
+      <div class="range-row"><label>圆角</label><input type="range" id="cfgRadius" min="8" max="24" value="14"><output id="radiusOut">14px</output></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="chip-btn" id="themeReset">恢复默认主题</button><span id="themePreviewTip" style="font-size:10.5px;color:var(--muted);align-self:center">修改即时预览，保存后生效</span></div>
+      <label class="switch-row"><span>匿名体验改进数据上报（默认关闭）</span><input type="checkbox" id="cfgTelemetry"></label>
+      <label class="switch-row"><span>开机自启</span><input type="checkbox" id="cfgAutoStart"></label>
+      <label class="switch-row"><span>最小化到系统托盘</span><input type="checkbox" id="cfgTray" checked></label>
+      <div class="settings-section">快捷键</div>
+      <div class="shortcut-row"><span>搜索会话</span><kbd>Ctrl</kbd>+<kbd>K</kbd></div>
+      <div class="shortcut-row"><span>新建会话</span><kbd>Ctrl</kbd>+<kbd>N</kbd></div>
+      <div class="shortcut-row"><span>切换模式</span><kbd>Ctrl</kbd>+<kbd>1~6</kbd></div>
+      <button class="chip-btn danger" id="clearData" style="margin-top:14px">清除本地数据</button>
+      <div class="version" id="versionText">galize harness v0.1.0</div>
+    </div>
+    <div class="modal-foot"><button class="chip-btn" id="cancelSettings">取消</button><button class="primary-btn" id="saveSettings">保存设置</button></div>
+  </div>
+</div>
+<div class="modal" id="profileModal">
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="profileModalTitle">新增模型配置</h2><button id="closeProfileModal">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>配置名称</label><input id="pmName" placeholder="例如 千帆 DeepSeek"></div>
+      <div class="field"><label>平台预设</label><select id="pmPlatform"></select></div>
+      <div class="field"><label>API 地址</label><input id="pmEndpoint"></div>
+      <div class="field"><label>API Key</label><input id="pmKey" type="password"></div>
+      <div class="field"><label>模型名称</label><input id="pmModel"></div>
+      <label class="switch-row"><span>使用模拟响应</span><input type="checkbox" id="pmSimulate"></label>
+    </div>
+    <div class="modal-foot"><button class="chip-btn" id="cancelProfile">取消</button><button class="primary-btn" id="saveProfileModal">保存配置</button></div>
+  </div>
+</div>
+<div class="modal" id="aboutModal">
+  <div class="modal-card about-card">
+    <div class="modal-head"><h2>关于 Galize Harness</h2><button id="closeAboutModal" title="关闭">×</button></div>
+    <div class="modal-body about-body">
+      <div class="about-hero">
+        <img class="about-logo" src="assets/分组 6.png" alt="">
+        <div>
+          <img class="about-word" src="assets/Galize Harness.png" alt="Galize Harness">
+          <p class="about-subtitle">本地优先的智能工作台</p>
+        </div>
+      </div>
+      <div class="about-info">
+        <div class="about-label">开发者</div><div class="about-value">Doxe China</div>
+        <div class="about-label">版本</div><div class="about-value" id="aboutVersion">Alpha 0.001.261206(001)</div>
+        <div class="about-label">企业官网</div><div class="about-value"><button class="about-link" data-open-url="https://doxechina.wordpress.com">https://doxechina.wordpress.com <span>↗</span></button></div>
+        <div class="about-label">GitHub</div><div class="about-value"><button class="about-link" data-open-url="https://github.com/WMH1LAB/galize-one">https://github.com/WMH1LAB/galize-one <span>↗</span></button></div>
+      </div>
+      <div class="about-note">点击官网或 GitHub 链接将在系统浏览器中打开。</div>
+    </div>
+    <div class="modal-foot"><button class="chip-btn" id="closeAboutFoot">关闭</button></div>
+  </div>
+</div>
+<div class="vm" id="vmOverlay">
+  <div class="vm-boot" id="vmBoot"><div class="vm-boot-logo">G</div><h2>galize sandbox</h2><p id="vmBootText">正在启动沙箱虚拟机…</p><div class="vm-boot-bar"><span></span></div></div>
+  <div class="vm-desktop" id="vmDesktop">
+    <div class="vm-topbar"><span>🖥 galize sandbox VM 1.0 · 隔离环境</span><div><button class="mini-btn" id="vmRestart">重启</button><button class="icon-btn" id="vmClose">×</button></div></div>
+    <div class="vm-icons">
+      <button data-vm-app="terminal"><span>›_</span>终端</button>
+      <button data-vm-app="files"><span>📁</span>文件</button>
+      <button data-vm-app="editor"><span>✎</span>编辑器</button>
+      <div class="vm-hint">点击图标打开应用<br>AI 可在沙箱内执行命令</div>
+    </div>
+    <div class="vm-workarea">
+      <section class="vm-app active" id="vmAppTerminal">
+        <div class="vm-app-head">终端 <span>user@sandbox:~$</span></div>
+        <div class="vm-term-out" id="vmTermOut"></div>
+        <div class="vm-term-input"><span>user@sandbox:~$</span><input id="vmTermInput" placeholder="输入命令，例如 help / ls / python /home/user/hello.py"></div>
+      </section>
+      <section class="vm-app" id="vmAppFiles">
+        <div class="vm-app-head">文件管理器 <span>虚拟文件系统</span></div>
+        <div class="vm-files" id="vmFilesList"></div>
+      </section>
+      <section class="vm-app" id="vmAppEditor">
+        <div class="vm-ide">
+          <div class="vm-ide-activity">
+            <button class="active" data-ide-view="files" title="资源管理器">📁</button>
+            <button data-ide-view="search" title="搜索">🔍</button>
+            <button data-ide-view="run" title="运行">▶</button>
+            <button data-ide-view="settings" title="编辑器设置">⚙</button>
+          </div>
+          <div class="vm-ide-sidebar">
+            <div class="vm-ide-side-title"><span id="vmIdeSideTitle">资源管理器</span><div><button id="vmNewFile" title="新建文件">＋</button><button id="vmRefreshTree" title="刷新">⟳</button></div></div>
+            <div class="vm-ide-side-body">
+              <div id="vmIdeFilesView" class="vm-ide-side-view active"><div class="vm-ide-tree" id="vmIdeTree"></div></div>
+              <div id="vmIdeSearchView" class="vm-ide-side-view">
+                <input id="vmIdeSearchInput" placeholder="在文件中搜索…">
+                <div id="vmIdeSearchResults" class="vm-ide-search-results"></div>
+              </div>
+              <div id="vmIdeSettingsView" class="vm-ide-side-view">
+                <div class="vm-ide-setting"><label>字体大小</label><input type="range" id="vmIdeFontSize" min="11" max="18" value="13"><output id="vmIdeFontOut">13</output></div>
+                <label class="vm-ide-check"><input type="checkbox" id="vmIdeMinimap" checked> 显示小地图</label>
+                <label class="vm-ide-check"><input type="checkbox" id="vmIdeWordWrap" checked> 自动换行</label>
+                <label class="vm-ide-check"><input type="checkbox" id="vmIdeLineNumbers" checked> 显示行号</label>
+                <label class="vm-ide-check"><input type="checkbox" id="vmIdeFolding" checked> 代码折叠</label>
+                <div class="vm-ide-tip">设置仅作用于沙箱 IDE，不影响主工作区。</div>
+              </div>
+            </div>
+            <div class="vm-ide-side-foot">GALIZE SANDBOX FS</div>
+          </div>
+          <div class="vm-ide-main">
+            <div class="vm-ide-tabsbar">
+              <div class="vm-ide-tabs" id="vmIdeTabs"></div>
+              <div class="vm-ide-toolbar">
+                <button id="vmIdeFind" title="查找 (Ctrl+F)">🔍</button>
+                <button id="vmIdeSave" title="保存 (Ctrl+S)">💾</button>
+                <button id="vmIdeRun" title="运行 (Ctrl+F5)">▶</button>
+                <button id="vmIdePaletteBtn" title="命令面板 (Ctrl+Shift+P)">⋯</button>
+              </div>
+            </div>
+            <div class="vm-ide-editor" id="vmMonaco"></div>
+            <div class="vm-ide-panel" id="vmIdePanel">
+              <div class="vm-ide-resizer" id="vmIdeResizer" title="拖动调整面板高度"></div>
+              <div class="vm-ide-panel-head">
+                <div class="vm-ide-ptabs"><button class="active" data-ptab="terminal">终端</button><button data-ptab="problems">问题</button><button data-ptab="output">输出</button></div>
+                <button id="vmIdePanelToggle" title="折叠/展开面板">⌄</button>
+              </div>
+              <div class="vm-ide-panel-body" id="vmIdePanelBody">
+                <div class="vm-ide-pview active" data-pview="terminal">
+                  <div class="vm-ide-term" id="vmIdeTermOut"></div>
+                  <div class="vm-ide-term-input"><span>❯</span><input id="vmIdeTermInput" placeholder="输入命令，例如 ls / python hello.py"></div>
+                </div>
+                <div class="vm-ide-pview" data-pview="problems"><div id="vmIdeProblems">暂无问题 · 语法高亮与基础检查已启用</div></div>
+                <div class="vm-ide-pview" data-pview="output"><div id="vmIdeRunOut">运行输出会显示在这里</div></div>
+              </div>
+            </div>
+            <div class="vm-ide-status"><span id="vmIdeStatusLeft">就绪</span><span id="vmIdeStatusRight">UTF-8 · Ln 1, Col 1 · Python</span></div>
+          </div>
+        </div>
+        <div class="vm-palette" id="vmIdePalette"><div class="vm-palette-card"><input id="vmIdePaletteInput" placeholder="输入命令…"><div id="vmIdePaletteList"></div></div></div>
+      </section>
+    </div>
+    <aside class="vm-ai">
+      <div class="vm-ai-head">AI 操控助手 <span class="vm-badge">沙箱</span></div>
+      <div class="vm-ai-body" id="vmAiLog"><div class="vm-ai-msg">我可以在沙箱里创建文件、写代码并运行。试试说「创建一个打印你好世界的 Python 文件并运行」。</div></div>
+      <div class="vm-ai-compose"><input id="vmAiInput" placeholder="让 AI 在沙箱里做事…"><button id="vmAiSend">执行</button></div>
+    </aside>
+    <div class="vm-taskbar"><span>galize sandbox</span><span id="vmClock"></span></div>
+  </div>
+</div>
+
+<div class="palette" id="commandPalette">
+  <div class="palette-card">
+    <input id="paletteInput" placeholder="输入命令，例如：运行、保存、切换主题…">
+    <div class="palette-list" id="paletteList"></div>
+  </div>
+</div>
+<div class="mode-transition" id="modeTransition"></div>
+<div class="toast" id="toast"></div>
+<script src="vendor/monaco/vs/loader.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

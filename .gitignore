@@ -1,0 +1,22 @@
+# Local tools and credentials
+.tools/
+.codebuddy/
+*.pfx
+*.p12
+*.key
+*.crt
+*.cer
+
+# Dependencies and build output
+node_modules/
+app/node_modules/
+dist/
+app/dist/
+buildCache/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.cache
+Thumbs.db
+.DS_Store
